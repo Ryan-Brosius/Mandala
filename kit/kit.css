@@ -1,0 +1,17 @@
+/* Shared kit styles. Each game sets --kit-bg, --kit-fg, --kit-accent, --kit-panel, --kit-font */
+.kit-toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px); opacity: 0;
+    background: var(--kit-panel, #222); color: var(--kit-fg, #fff); border-radius: 10px; padding: 10px 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25); transition: .2s; pointer-events: none; z-index: 100; font-family: var(--kit-font, inherit);
+}
+.kit-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.kit-bar-row { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 13px; }
+.kit-bar-key { width: 64px; text-align: right; opacity: .75; flex: none; }
+.kit-bar { background: color-mix(in srgb, var(--kit-fg, #000) 25%, transparent); padding: 2px 6px; border-radius: 4px; text-align: right; min-width: 24px; color: var(--kit-fg, #000); }
+.kit-bar.hl { background: var(--kit-accent, #e67e22); color: #fff; }
+.ad-slot { display: none; max-width: 728px; min-height: 90px; margin: 18px auto; text-align: center; }
+.ad-slot.on { display: block; }
+.ad-slot.on::before { content: 'Advertisement'; display: block; font-size: 10px; opacity: .55; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+[hidden] { display: none !important; }
+/* Mobile: no grey flash on tap; never treat the whole page as a button */
+* { -webkit-tap-highlight-color: transparent; }

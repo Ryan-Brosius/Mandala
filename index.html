@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mandala · Grow today's fractal, a daily complex-number puzzle</title>
+    <meta name="description" content="A daily math puzzle you play by feel: drag a seed across the Mandelbrot map until your Julia set blooms into today's target pattern. Practice, hard (cubic) mode, archive and a pattern creator.">
+    <meta name="theme-color" content="#0b0820">
+    <meta property="og:title" content="Mandala: grow today's fractal">
+    <meta property="og:description" content="Every point on the map grows a different pattern. Find the seed that grows today's.">
+    <meta property="og:image" content="https://ryanbrosius.com/Mandala/media/preview.png">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0820'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffb86b' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23ff6fd8'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Cormorant Garamond + Outfit: SIL Open Font License -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="kit/kit.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="top">
+        <a class="back" href="https://ryanbrosius.com/webgames/" title="More games">◀ games</a>
+        <h1 class="logo">Mandala</h1>
+        <nav class="top-btns">
+            <button class="pill" id="help-btn" aria-label="How to play">?</button>
+            <button class="pill" id="stats-btn" aria-label="Stats">▥</button>
+        </nav>
+    </header>
+
+    <main class="wrap">
+        <nav class="modes" aria-label="Modes">
+            <button class="mode on" data-mode="daily">Daily</button>
+            <button class="mode" data-mode="hard">Hard</button>
+            <button class="mode" data-mode="practice">Practice</button>
+            <button class="mode" data-mode="archive">Archive</button>
+            <button class="mode" data-mode="editor">Create</button>
+        </nav>
+
+        <section class="stage" id="stage">
+            <div class="stage-head">
+                <div class="title" id="round-title">Daily #1</div>
+                <div class="dots" id="dots"></div>
+            </div>
+            <div class="pair">
+                <figure class="view">
+                    <canvas id="cv-target" aria-label="Today's target pattern"></canvas>
+                    <figcaption id="cap-target">today's pattern</figcaption>
+                </figure>
+                <figure class="view">
+                    <canvas id="cv-yours" aria-label="The pattern your seed grows"></canvas>
+                    <figcaption id="cap-yours">your seed grows…</figcaption>
+                    <div class="badge" id="badge" hidden></div>
+                </figure>
+            </div>
+            <div class="map-row">
+                <div class="map-wrap">
+                    <canvas id="cv-map" aria-label="Seed map. Drag the glowing seed. Arrow keys nudge it." tabindex="0"></canvas>
+                    <canvas id="cv-mark" aria-hidden="true"></canvas>
+                    <div class="map-hint" id="map-hint">drag the glowing seed ✦</div>
+                    <div class="zoom">
+                        <button class="zbtn" id="zin" aria-label="Zoom in on the seed">+</button>
+                        <button class="zbtn" id="zout" aria-label="Zoom out">−</button>
+                        <button class="zbtn" id="zreset" aria-label="Reset map view">⟲</button>
+                    </div>
+                    <div class="coords" id="coords"></div>
+                </div>
+                <div class="controls">
+                    <div class="live" id="live" hidden><span>match</span><b id="live-score">-</b></div>
+                    <label class="toggle" id="diff-wrap" hidden><input type="checkbox" id="diff"> show difference</label>
+                    <button class="btn" id="plant-btn">Plant seed ✦</button>
+                    <button class="btn" id="next-btn" hidden>Next pattern →</button>
+                    <div class="editor-tools" id="editor-tools" hidden>
+                        <label>Power <select id="ed-pow"><option value="2">z² + c</option><option value="3">z³ + c</option></select></label>
+                        <label>Colours <select id="ed-pal"></select></label>
+                        <button class="btn ghost" id="ed-try">Try it</button>
+                        <button class="btn" id="ed-share">Copy challenge link</button>
+                    </div>
+                    <p class="tip" id="tip">Inside the dark shape, patterns are chunky and joined up. Near its edge they turn lacy and spiral. Outside, they crumble into dust.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" id="end-panel" hidden>
+            <h2 id="end-title">Beautiful.</h2>
+            <div class="big" id="end-score"></div>
+            <div class="end-rows" id="end-rows"></div>
+            <p class="muted" id="end-world">Loading worldwide results...</p>
+            <div class="kit-bars" id="world-bars"></div>
+            <div class="end-actions">
+                <button class="btn" id="share-btn">Share result</button>
+                <button class="btn ghost" id="practice-btn">Practice</button>
+            </div>
+            <p class="muted">Next daily in <b id="countdown">--:--:--</b></p>
+            <div class="ad-slot" data-slot="endCard" aria-label="Advertisement"></div>
+        </section>
+
+        <section class="panel" id="archive-panel" hidden>
+            <h2>Archive</h2>
+            <p class="muted">Play any past day. Archive games don't change your streak.</p>
+            <div class="archive" id="archive-list"></div>
+        </section>
+
+        <div class="ad-slot" data-slot="belowGame" aria-label="Advertisement"></div>
+
+        <footer class="foot">
+            <p>Made by <a href="https://ryanbrosius.com">Ryan Brosius</a> · <a href="https://ryanbrosius.com/webgames/">more daily games</a> · <a href="privacy.html">privacy</a></p>
+        </footer>
+    </main>
+
+    <dialog class="modal" id="help-modal">
+        <form method="dialog"><button class="x" aria-label="Close">×</button></form>
+        <h2>How to play</h2>
+        <div class="steps">
+            <div><b>1</b><span>Each day there are <b>3 target patterns</b>.</span></div>
+            <div><b>2</b><span>Every point on the <b>seed map</b> grows a different pattern. <b>Drag the glowing seed</b> and watch yours change.</span></div>
+            <div><b>3</b><span>When yours looks like the target, <b>plant the seed</b>. Closer looks = more points (up to 100 each).</span></div>
+        </div>
+        <ul>
+            <li>Use <b>+</b> to zoom the map around your seed for fine tuning.</li>
+            <li><b>Hard</b> uses a three-fold world (z³ + c). <b>Practice</b> shows a live match % and a difference view.</li>
+            <li><b>Create</b>: pick a seed and colours, then send a friend your pattern.</li>
+        </ul>
+        <details>
+            <summary>The math, if you want it</summary>
+            <p>Your seed is a complex number <i>c</i>. For every pixel <i>z</i> in the pattern, the game repeats <i>z → z² + c</i> and colours the pixel by how fast it flies off to infinity. That picture is the <b>Julia set</b> of <i>c</i>. The seed map is the <b>Mandelbrot set</b>: the dark seeds grow connected Julia sets, the seeds outside grow dust. Seeds that are close together grow similar patterns, so you can home in by feel or by reasoning.</p>
+        </details>
+    </dialog>
+
+    <dialog class="modal" id="stats-modal">
+        <form method="dialog"><button class="x" aria-label="Close">×</button></form>
+        <h2>Your stats</h2>
+        <div class="stat-grid">
+            <div><b id="st-played">0</b><span>played</span></div>
+            <div><b id="st-avg">-</b><span>avg / 300</span></div>
+            <div><b id="st-streak">0</b><span>streak</span></div>
+            <div><b id="st-max">0</b><span>best streak</span></div>
+        </div>
+        <p class="muted">Perfect seeds (98+): <b id="st-perfect">0</b> · Practice patterns grown: <b id="st-practice">0</b></p>
+        <h3>Your daily scores</h3>
+        <div class="kit-bars" id="st-bars"></div>
+    </dialog>
+
+    <script src="https://ryanbrosius.com/webgames/site-config.js"></script>
+    <script src="kit/kit.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
